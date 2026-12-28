@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102a43">
+  <title>Insurance Core | Operações</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Pular para o conteúdo</a>
+  <header class="topbar">
+    <div class="brand-lockup">
+      <div class="brand-mark" aria-hidden="true">IC</div>
+      <div><strong>Insurance Core</strong><span>Central de operações · demonstração local</span></div>
+    </div>
+    <div class="top-actions">
+      <span class="environment-pill"><span class="pulse-dot"></span> SIMULADOR LOCAL</span>
+      <label class="account-picker">Perfil
+        <select id="account-select" aria-label="Perfil de demonstração">
+          <option value="operator-demo">Operações</option>
+          <option value="underwriter-demo">Subscritor</option>
+          <option value="broker-north-demo">Corretor Norte</option>
+          <option value="broker-south-demo">Corretor Sul</option>
+          <option value="adjuster-demo">Regulador</option>
+          <option value="actuary-demo">Atuário</option>
+          <option value="support-demo">Atendimento</option>
+        </select>
+      </label>
+    </div>
+  </header>
+
+  <div class="demo-banner" role="note">
+    <strong>Dados sintéticos.</strong> Pagamentos e integrações são simulados. As regras e os relatórios são
+    demonstrativos, não constituem aconselhamento atuarial nem emitem contratos reais.
+  </div>
+
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Navegação principal">
+      <div class="side-label">ÁREA DE TRABALHO</div>
+      <nav id="main-nav">
+        <button class="nav-item active" data-view="overview"><span>⌂</span> Visão geral</button>
+        <button class="nav-item" data-view="quotes"><span>◇</span> Propostas e cotações</button>
+        <button class="nav-item" data-view="policies"><span>▣</span> Apólices e cobrança</button>
+        <button class="nav-item" data-view="claims"><span>⌁</span> Sinistros</button>
+        <button class="nav-item" data-view="operations"><span>◷</span> Tarefas e controles</button>
+        <button class="nav-item" data-view="service"><span>◎</span> Atendimento</button>
+        <button class="nav-item" data-view="reports"><span>▤</span> Relatórios</button>
+        <button class="nav-item" data-view="profiles"><span>â—ˆ</span> Perfis de subscriÃ§Ã£o</button>
+      </nav>
+      <div class="sidebar-foot">
+        <span class="side-label">AMBIENTE</span>
+        <p>Armazenamento SQLite<br>Execução somente em loopback</p>
+        <a href="/health" target="_blank" rel="noreferrer">Estado do serviço ↗</a>
+      </div>
+    </aside>
+
+    <main id="main" class="main-content" tabindex="-1">
+      <div class="page-heading">
+        <div><p class="eyebrow" id="eyebrow">PAINEL DE CONTROLE</p>
+          <h1 id="page-title">Visão geral</h1>
+          <p id="page-subtitle" class="subtitle">Acompanhe a carteira sintética e continue o fluxo de demonstração.</p>
+        </div>
+        <button id="refresh-button" class="button button-secondary">↻ <span>Atualizar</span></button>
+      </div>
+
+      <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+
+      <section id="view-overview" class="view-panel">
+        <div class="metric-grid" id="overview-metrics" aria-live="polite"></div>
+        <div class="two-column">
+          <article class="panel">
+            <div class="panel-heading"><div><p class="eyebrow">COMECE AQUI</p><h2>Fluxo de subscrição</h2></div><span class="panel-icon">01</span></div>
+            <p>Abra a proposta sintética inicial, gere uma cotação e avance para emissão. A decisão guarda a versão das regras e os fatores calculados.</p>
+            <button class="button button-primary" data-jump="quotes">Abrir propostas <span>→</span></button>
+          </article>
+          <article class="panel panel-accent">
+            <div class="panel-heading"><div><p class="eyebrow">SINISTRO</p><h2>Da comunicação ao encerramento</h2></div><span class="panel-icon">02</span></div>
+            <p>Use a apólice de demonstração para avisar um sinistro, analisar fatores, registrar uma decisão humana e simular o pagamento.</p>
+            <button class="button button-secondary" data-jump="claims">Abrir sinistros <span>→</span></button>
+          </article>
+        </div>
+        <article class="panel"><div class="panel-heading"><div><p class="eyebrow">CARTEIRA</p><h2>Apólices por estado</h2></div></div><div id="policy-state-table"></div></article>
+      </section>
+
+      <section id="view-quotes" class="view-panel" hidden>
+        <div class="two-column wide-left">
+          <article class="panel">
+            <div class="panel-heading"><div><p class="eyebrow">NOVA ENTRADA</p><h2>Criar proposta</h2></div><span class="panel-icon">A</span></div>
+            <form id="proposal-form" class="form-grid">
+              <label>Produto<select name="product_id" id="product-choice" required></select></label>
+              <label>Canal corretor<select name="broker_id" id="broker-choice"><option value="">Direto</option></select></label>
+              <label>Nome sintético<input name="customer_name" value="Cliente de demonstração" required maxlength="120"></label>
+              <label>Email de exemplo<input name="email" type="email" value="cliente@example.test" required></label>
+              <label>Telefone sintético<input name="phone" value="+1 555 010 0199" required></label>
+              <label>Identificador fictício<input name="tax_id" value="SYNTH-0199" required maxlength="32"></label>
+              <label>Valor segurado<input name="insured_value" type="number" min="100" step="100" value="220000" required></label>
+              <label>Franquia<input name="deductible" type="number" min="0" step="100" value="1500" required></label>
+              <label>Pontuação demonstrativa<input name="risk_score" type="number" min="0" max="100" value="28" required></label>
+              <label>Início de cobertura<input name="start_date" type="date" id="proposal-start" required></label>
+              <label>Fim de cobertura<input name="end_date" type="date" id="proposal-end" required></label>
+              <button class="button button-primary form-submit" type="submit">Salvar proposta <span>→</span></button>
+            </form>
+          </article>
+          <article class="panel side-note">
+            <p class="eyebrow">COMO O PRÊMIO É FORMADO</p><h2>Fatores visíveis</h2>
+            <ul class="check-list"><li>Taxa base do produto</li><li>Coberturas e limites selecionados</li><li>Franquia, risco sintético e período</li><li>Cargas demonstrativas de despesa e margem</li></ul>
+            <p class="muted-note">Uma pontuação elevada encaminha a cotação para revisão humana. O sistema registra fatores e versão de regras, sem tratar os exemplos como decisão atuarial.</p>
+          </article>
+        </div>
+        <article class="panel"><div class="panel-heading"><div><p class="eyebrow">PIPELINE</p><h2>Propostas recentes</h2></div><span id="proposal-count" class="count-badge">0</span></div><div id="proposal-list" class="record-list"></div></article>
+      </section>
+
+      <section id="view-profiles" class="view-panel" hidden>
+        <div class="two-column wide-left">
+          <article class="panel">
+            <div class="panel-heading"><div><p class="eyebrow">REGRAS SINTÃ‰TICAS</p><h2>Explorador de perfis</h2></div><span id="profile-count" class="count-badge">969</span></div>
+            <div class="form-grid">
+              <label>FamÃ­lia<select id="profile-family">
+                <option value="">Todas</option>
+                <option value="property-basic">Property basic</option>
+                <option value="property-commercial">Property commercial</option>
+                <option value="property-condominium">Property condominium</option>
+                <option value="property-rural">Property rural</option>
+                <option value="motor-private">Motor private</option>
+                <option value="motor-commercial">Motor commercial</option>
+                <option value="liability-professional">Professional liability</option>
+                <option value="marine-cargo">Marine cargo</option>
+                <option value="small-business">Small business</option>
+              </select></label>
+              <label>Perfil<select id="profile-choice" required></select></label>
+              <button id="profiles-next" class="button button-secondary" type="button">Carregar prÃ³ximos 100</button>
+            </div>
+            <p class="muted-note">Cada perfil aplica 101 fatores explicÃ¡veis a dados numÃ©ricos sintÃ©ticos. A versÃ£o identifica o bundle utilizado.</p>
+          </article>
+          <article class="panel side-note"><p class="eyebrow">AVALIAÃ‡ÃƒO DE PERFIL</p><h2>Entradas de demonstraÃ§Ã£o</h2>
+            <form id="profile-form" class="form-grid">
+              <label>PontuaÃ§Ã£o de risco<input name="risk_score" type="number" min="0" max="100" value="24"></label>
+              <label>Valor segurado<input name="insured_value" type="number" min="0" value="180000"></label>
+              <label>Franquia<input name="deductible" type="number" min="0" value="1200"></label>
+              <button class="button button-primary form-submit" type="submit">Calcular fatores</button>
+            </form>
+          </article>
+        </div>
+        <div id="profile-summary" class="metric-grid compact"></div>
+        <article class="panel"><div class="panel-heading"><div><p class="eyebrow">EVIDÃŠNCIA</p><h2>Fatores do perfil selecionado</h2></div><span id="profile-rule-version" class="inline-note"></span></div><div id="profile-result"></div></article>
+      </section>
+
+      <section id="view-policies" class="view-panel" hidden>
+        <div class="metric-grid compact" id="billing-metrics"></div>
+        <article class="panel"><div class="panel-heading"><div><p class="eyebrow">CONTRATOS SINTÉTICOS</p><h2>Apólices</h2></div></div><div id="policy-list" class="record-list"></div></article>
+        <article class="panel"><div class="panel-heading"><div><p class="eyebrow">PARCELAS</p><h2>Cobrança simulada</h2></div><span class="inline-note">Nenhum valor é movimentado</span></div><div id="invoice-list" class="record-list"></div></article>
+      </section>
+
+      <section id="view-claims" class="view-panel" hidden>
+        <div class="two-column wide-left">
+          <article class="panel">
+            <div class="panel-heading"><div><p class="eyebrow">AVISO DE SINISTRO</p><h2>Abrir comunicação</h2></div><span class="panel-icon">FNOL</span></div>
+            <form id="claim-form" class="form-grid">
+              <label>Apólice<select name="policy_id" id="claim-policy-choice" required></select></label>
+              <label>Data do evento<input name="loss_date" type="date" id="loss-date" required></label>
+              <label>Valor informado<input name="reported_amount" type="number" min="1" step="100" value="4200" required></label>
+              <label class="span-two">Descrição do evento<textarea name="description" rows="3" maxlength="1000" required>Evento sintético para validar o fluxo de análise.</textarea></label>
+              <button class="button button-primary form-submit" type="submit">Registrar aviso <span>→</span></button>
+            </form>
+          </article>
+          <article class="panel side-note"><p class="eyebrow">ANÁLISE</p><h2>Decisão com contexto</h2>
+            <p>Cada sinistro passa por revisão e decisão explícita. Sinais de fraude são pistas para análise, nunca uma recusa automática.</p>
+            <div class="mini-flow"><span>AVISADO</span><b>›</b><span>ANÁLISE</span><b>›</b><span>DECISÃO</span><b>›</b><span>SIMULADO</span></div>
+          </article>
+        </div>
+        <article class="panel"><div class="panel-heading"><div><p class="eyebrow">REGULAÇÃO</p><h2>Fila de sinistros</h2></div><span id="claim-count" class="count-badge">0</span></div><div id="claim-list" class="record-list"></div></article>
+      </section>
+
+      <section id="view-operations" class="view-panel" hidden>
+        <div class="two-column">
+          <article class="panel"><div class="panel-heading"><div><p class="eyebrow">TRABALHO DE CAMPO</p><h2>Tarefas de reguladores</h2></div></div><div id="task-list" class="record-list"></div></article>
+          <article class="panel"><div class="panel-heading"><div><p class="eyebrow">TRANSFERÊNCIA DE RISCO</p><h2>Resseguro</h2></div></div><div id="treaty-list" class="record-list"></div></article>
+        </div>
+        <article class="panel"><div class="panel-heading"><div><p class="eyebrow">SINAIS NÃO DECISÓRIOS</p><h2>Indicadores de fraude</h2></div></div><div id="fraud-list" class="record-list"></div></article>
+        <article class="panel"><div class="panel-heading"><div><p class="eyebrow">DOCUMENTOS</p><h2>Registrar amostra textual</h2></div></div>
+          <form id="document-form" class="inline-form"><select id="document-claim-choice" aria-label="Sinistro"></select><input id="document-name" value="evidencia-demo.txt" aria-label="Nome do documento"><input id="document-content" value="Conteúdo sintético de demonstração" aria-label="Conteúdo textual de demonstração"><button class="button button-secondary" type="submit">Registrar metadados</button></form>
+          <p class="muted-note">O conteúdo fornecido é usado somente para calcular hash e tamanho, e não é armazenado.</p>
+        </article>
+      </section>
+
+      <section id="view-service" class="view-panel" hidden>
+        <div class="two-column wide-left">
+          <article class="panel"><div class="panel-heading"><div><p class="eyebrow">RELACIONAMENTO</p><h2>Novo atendimento</h2></div></div>
+            <form id="service-form" class="form-grid">
+              <label>Apólice relacionada<select id="service-policy-choice" required></select></label>
+              <label>Categoria<select name="category"><option value="policy_change">Alteração</option><option value="billing_question">Cobrança</option><option value="claim_status">Acompanhamento de sinistro</option><option value="general">Geral</option></select></label>
+              <label>Assunto<input name="subject" value="Dúvida sobre cobertura" maxlength="120" required></label>
+              <label>Prioridade<select name="priority"><option>NORMAL</option><option>LOW</option><option>HIGH</option></select></label>
+              <label class="span-two">Descrição<textarea name="description" rows="3" required>Solicitação sintética de atendimento.</textarea></label>
+              <button class="button button-primary form-submit" type="submit">Abrir atendimento</button>
+            </form>
+          </article>
+          <article class="panel side-note"><p class="eyebrow">CORRETOR E SEGURADO</p><h2>Histórico rastreável</h2><p>Os registros de atendimento ficam vinculados a um segurado e, quando informado, a uma apólice. O perfil de atendimento não exibe identificadores pessoais completos.</p></article>
+        </div>
+        <article class="panel"><div class="panel-heading"><div><p class="eyebrow">CAIXA DE ENTRADA</p><h2>Casos abertos</h2></div></div><div id="service-list" class="record-list"></div></article>
+      </section>
+
+      <section id="view-reports" class="view-panel" hidden>
+        <div class="report-notice"><strong>Uso demonstrativo.</strong> Proxies de prêmio ganho e sinistralidade não substituem reconhecimento de exposição, avaliação de reservas ou parecer atuarial.</div>
+        <div class="metric-grid compact" id="report-metrics"></div>
+        <article class="panel"><div class="panel-heading"><div><p class="eyebrow">PORTFÓLIO</p><h2>Resumo por produto</h2></div><span id="as-of" class="inline-note"></span></div><div id="actuarial-table"></div></article>
+      </section>
+
+      <footer class="page-footer"><span>Insurance Core Platform <span id="app-version"></span></span><span>Construído para demonstração em ambiente local</span></footer>
+    </main>
+  </div>
+</body>
+</html>
